@@ -1,0 +1,39 @@
+# Hyperparameters for Tiny-Enhanced YOLOv8 (V2 - Speed Optimized)
+
+# Optimizer Settings
+lr0: 0.001          # Initial learning rate (Keep low for stability)
+lrf: 0.01           # Final learning rate (Decay to 1%)
+momentum: 0.937     # SGD momentum
+weight_decay: 0.0005
+
+# Warmup
+warmup_epochs: 3.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.1
+
+# Loss Gains (Tuned for Tiny Objects)
+box: 9.0            # INCREASED: Penalize bad box placement more heavily
+cls: 0.5            # Standard class loss
+dfl: 1.5            # Distribution Focal Loss
+
+# Batch Accumulation
+nbs: 32             # CHANGED: 64->32. More frequent weight updates = Faster learning
+
+# Augmentations
+hsv_h: 0.015        # Color hue variation
+hsv_s: 0.7          # Saturation
+hsv_v: 0.4          # Brightness
+
+degrees: 0.0        # No rotation (Essential for tiny objects)
+translate: 0.1      # Slight shift
+scale: 0.5          # Zoom variation
+shear: 0.0
+
+perspective: 0.0    # No perspective distortion
+flipud: 0.0         # No vertical flip
+fliplr: 0.5         # Horizontal flip 50%
+
+# Mosaic & Mixup (Critical for DOTA)
+mosaic: 1.0         # Always use Mosaic
+mixup: 0.15         # Light mixup to help generalization
+copy_paste: 0.3     # INCREASED: Paste more objects to create dense training samples

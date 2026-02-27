@@ -1,0 +1,13 @@
+# Environments
+venv/
+__pycache__/
+
+# Datasets and Weights
+datasets/
+runs/
+*.pt
+*.cache
+
+# OS generated files
+.DS_Store
+Thumbs.db
