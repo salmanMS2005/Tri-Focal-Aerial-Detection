@@ -4,11 +4,11 @@ from PIL import Image
 
 def run_vlm_analysis():
     # --- 1. API CONFIGURATION ---
-    GEMINI_API_KEY = "AIzaSyAktJNqJ62mKCgJgC1tZ0AH7rXMr1dko94"  
+    GEMINI_API_KEY = "YOUR_API_KEY"  
     
     # --- 2. TARGET IMAGE SELECTION ---
     # Type the exact name of the image you want to analyze here:
-    TARGET_IMAGE = "fused_P2756_0_3276.jpg" 
+    TARGET_IMAGE = "img_name.jpg" 
     
     # Configure the SDK
     genai.configure(api_key=GEMINI_API_KEY)
