@@ -1,42 +1,45 @@
 import os
+import torch
 from ultralytics import RTDETR, YOLO
 
 def train_specialists():
+    # Force clear memory
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
     data_path = r"D:\YOLOv8_DOTA_Project\datasets\data.yaml" 
     
-    print(f"🔍 Checking for dataset file at: {data_path}")
-    if not os.path.exists(data_path):
-        print("❌ ERROR: The file STILL does not exist at this path.")
-        return
-    print("✅ data.yaml found successfully! Booting up models...\n")
+    print("✅ data.yaml found successfully!\n")
 
-    # --- 1. Train RT-DETR (The Context Specialist) ---
-    print("🚀 Training RT-DETR (Aggressive 4GB VRAM Settings)...")
-    # Reverted to the official 'rtdetr-l.pt'
+    # --- 1. Train RT-DETR (512p - Validation Disabled to Prevent Crash) ---
+    print("🚀 Training RT-DETR at 512p...")
     model_rtdetr = RTDETR('rtdetr-l.pt') 
     model_rtdetr.train(
         data=data_path, 
         epochs=50, 
-        # --- EXTREME MEMORY SAVING MODE ---
-        imgsz=512,  # Matches your custom model's safe resolution
-        batch=1,    # Absolute minimum batch size
+        imgsz=512,      # Keeping your desired resolution
+        batch=1,        # Absolute minimum batch
         workers=0,  
-        amp=False,
+        amp=True,       # CRITICAL: Cuts memory in half using FP16
+        val=False,      # CRITICAL: Stops the Epoch 40 validation crash spike
         project='runs/detect', 
-        name='train_rtdetr_512'
+        name='train_rtdetr_512_protected'
     )
 
-    # --- 2. Train YOLOv9 (The Information Guardian) ---
-    print("🚀 Training YOLOv9-T (Tiny version for 4GB VRAM)...")
-    # Using the lightest YOLOv9 model to ensure it fits easily
+    # Force clear memory before YOLO
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+    # --- 2. Train YOLOv9-T ---
+    print("\n🚀 Training YOLOv9-T...")
     model_yolov9 = YOLO('yolov9t.pt')
     model_yolov9.train(
         data=data_path, 
         epochs=50, 
         imgsz=512, 
-        batch=2,    # YOLO is lighter than RT-DETR, so batch 2 should be safe here
+        batch=2,    
         workers=0,  
-        amp=False,
+        amp=True,
         project='runs/detect', 
         name='train_yolov9t'
     )

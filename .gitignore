@@ -1,13 +1,43 @@
-# Environments
-venv/
-__pycache__/
+# ==========================================
+# TRI-FOCAL ENSEMBLE .GITIGNORE
+# ==========================================
 
-# Datasets and Weights
-datasets/
-runs/
+# 1. Deep Learning Weights (CRITICAL to ignore!)
+# Prevents GitHub's 100MB file limit crash from best.pt and last.pt
 *.pt
-*.cache
+*.pth
+*.weights
+*.onnx
+*.engine
 
-# OS generated files
+# 2. Datasets & Labels
+# Prevents uploading the massive DOTA dataset
+datasets/
+data/
+*.zip
+*.tar.gz
+
+# 3. Training Runs & Outputs
+# Ignores the Ultralytics runs folder so your repo stays clean
+runs/
+ensemble_output/
+wandb/
+
+# 4. Virtual Environments
+# Ignores the thousands of Python library files installed via pip
+venv/
+env/
+.env
+
+# 5. Python Cache & Compiled Files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# 6. IDE & OS Hidden Files
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db

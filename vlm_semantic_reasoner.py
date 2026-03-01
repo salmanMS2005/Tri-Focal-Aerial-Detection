@@ -1,52 +1,59 @@
+import os
 import google.generativeai as genai
-import cv2
-import PIL.Image
-from inference_trifocal_wbf import run_ensemble
+from PIL import Image
 
-# --- API SETUP ---
-# You need to get an API key from Google AI Studio
-genai.configure(api_key="YOUR_GEMINI_API_KEY")
-model = genai.GenerativeModel('gemini-1.5-flash') 
+def run_vlm_analysis():
+    # --- 1. API CONFIGURATION ---
+    GEMINI_API_KEY = "AIzaSyAktJNqJ62mKCgJgC1tZ0AH7rXMr1dko94"  
+    
+    # --- 2. TARGET IMAGE SELECTION ---
+    # Type the exact name of the image you want to analyze here:
+    TARGET_IMAGE = "fused_P2756_0_3276.jpg" 
+    
+    # Configure the SDK
+    genai.configure(api_key=GEMINI_API_KEY)
+    model = genai.GenerativeModel('gemini-2.5-flash')
 
-def analyze_crop(img_array, box):
-    x1, y1, x2, y2 = box
+    # Construct the full path
+    output_dir = r"D:\YOLOv8_DOTA_Project\runs\ensemble_output"
+    image_path = os.path.join(output_dir, TARGET_IMAGE)
     
-    # Add a small padding to the crop so the VLM has a tiny bit of context
-    pad = 10
-    h, w, _ = img_array.shape
-    c_y1, c_y2 = max(0, y1-pad), min(h, y2+pad)
-    c_x1, c_x2 = max(0, x1-pad), min(w, x2+pad)
-    
-    crop = img_array[c_y1:c_y2, c_x1:c_x2]
-    
-    if crop.size == 0:
-        return "Crop too small."
+    # Safety check to make sure you spelled the file name correctly
+    if not os.path.exists(image_path):
+        print(f"❌ ERROR: Could not find '{TARGET_IMAGE}' inside the {output_dir} folder.")
+        print("Double-check the spelling!")
+        return
+        
+    print(f"📸 Loading your selected annotated image: {TARGET_IMAGE}")
+    img = Image.open(image_path)
 
-    # Convert BGR (OpenCV) to RGB (PIL) for Gemini
-    crop_rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
-    pil_img = PIL.Image.fromarray(crop_rgb)
-    
+    # --- 3. THE REASONING PROMPT ---
     prompt = """
-    You are an AI analyzing a cropped region from an aerial surveillance image.
-    1. Identify the primary object.
-    2. Describe its state (e.g., parked, moving, clustered).
-    3. State if anything appears unusual or highly noteworthy.
-    Keep the response strictly to one concise sentence.
+    You are an expert aerial intelligence analyst. 
+    I am feeding you an image that has just been processed by my custom 'Tri-Focal Deep Learning Ensemble'. 
+    The green bounding boxes and labels indicate the precise locations of tiny targets (such as planes, ships, harbors, bridges, or helicopters) alongside their neural network confidence scores.
+
+    Analyze this annotated image and provide a professional, tactical situation report. 
+    Structure your report exactly with these headings:
+    1. **Scene Overview**: What is the general geographical or infrastructural context (e.g., commercial port, civilian airport, open water, highway)?
+    2. **Detection Summary**: What specific objects did the ensemble successfully locate?
+    3. **Spatial Intelligence**: Describe the physical arrangement of these objects. Are the planes parked in a line? Are the ships docked or moving in open water?
+    4. **Strategic Conclusion**: A one-sentence summary of the scene's current operational state.
+
+    Keep the tone objective, highly analytical, and tailored for a formal academic research paper demonstration.
     """
-    
-    response = model.generate_content([prompt, pil_img])
-    return response.text
+
+    # --- 4. GENERATE REPORT ---
+    print("🧠 Transmitting visual telemetry to Gemini 1.5 Flash for semantic reasoning...")
+    try:
+        response = model.generate_content([prompt, img])
+        print("\n" + "="*60)
+        print("🤖 GEMINI TACTICAL SITUATION REPORT 🤖")
+        print("="*60)
+        print(response.text)
+        print("="*60 + "\n")
+    except Exception as e:
+        print(f"❌ ERROR connecting to Gemini: {e}")
 
 if __name__ == "__main__":
-    test_image = "datasets/DOTA_Sliced/images/val/P0001_0_0.png" # Adjust
-    
-    # Run the Tri-Focal detector first
-    img, detections = run_ensemble(test_image)
-    
-    print("\n🧠 --- Cascaded Semantic Reasoning ---")
-    for idx, det in enumerate(detections):
-        # Only query the VLM for high-confidence targets to save time/API calls
-        if det['score'] > 0.4:
-            print(f"Target {idx+1} [Conf: {det['score']:.2f}]: Analyzing...")
-            report = analyze_crop(img, det['box'])
-            print(f"   -> Report: {report.strip()}")
+    run_vlm_analysis()
